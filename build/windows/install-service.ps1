@@ -135,6 +135,17 @@ if ($Uninstall) {
 
 if (-not $SourceDir) { $SourceDir = $PSScriptRoot }
 
+# Quelle pruefen, bevor irgendetwas angefasst wird: Liegt das Skript allein (z.B. in C:\),
+# waere $SourceDir ein beliebiges Verzeichnis und Copy-Item wuerde es komplett kopieren.
+if (-not (Test-Path (Join-Path $SourceDir "StockTvBlazor.exe"))) {
+    Write-Host ""
+    Write-Host "FEHLER: In '$SourceDir' liegt keine StockTvBlazor.exe - das ist kein StockTV-Installationspaket." -ForegroundColor Red
+    Write-Host "  Entweder das Skript mit -Download starten (laedt das aktuelle Release von GitHub):"
+    Write-Host "    .\install-service.ps1 -Download -Kiosk"
+    Write-Host "  oder das Paket stocktv-windows-x64.zip entpacken und das Skript aus dem entpackten Ordner starten."
+    exit 1
+}
+
 $exe = Join-Path $InstallDir "StockTvBlazor.exe"
 
 # Sentinel pruefen: Kiosk war beim Erstinstall aktiviert -> immer neu einrichten
@@ -180,7 +191,11 @@ Write-Host "Kopiere Dateien nach $InstallDir ..."
 if (-not (Test-Path $InstallDir)) {
     New-Item $InstallDir -ItemType Directory -Force | Out-Null
 }
-Copy-Item -Path "$SourceDir\*" -Destination $InstallDir -Recurse -Force
+if ((Resolve-Path $SourceDir).Path.TrimEnd('\') -ine (Resolve-Path $InstallDir).Path.TrimEnd('\')) {
+    Copy-Item -Path "$SourceDir\*" -Destination $InstallDir -Recurse -Force
+} else {
+    Write-Host "Quelle und Ziel sind identisch - Kopieren entfaellt."
+}
 
 # Unterverzeichnisse anlegen
 foreach ($sub in @("_config", "_logs")) {
