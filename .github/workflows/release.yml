@@ -159,12 +159,18 @@ jobs:
             e2fsprogs \
             curl \
             xz-utils
-          # Neuere Ubuntu-Runner: qemu-user-static ist nur noch virtuell (-> qemu-user-binfmt)
+          # Neuere Ubuntu-Runner (26.04): qemu-user-static gibt es nicht mehr,
+          # das statische Binary heisst qemu-aarch64 (Paket qemu-user).
           sudo apt-get install -y --no-install-recommends qemu-user-static binfmt-support \
-            || sudo apt-get install -y --no-install-recommends qemu-user-binfmt
-          sudo update-binfmts --enable qemu-aarch64 || true
-          # build-image.sh kopiert dieses Binary ins Image - lieber hier scheitern als spaeter
-          command -v qemu-aarch64-static || { echo "qemu-aarch64-static fehlt"; exit 1; }
+            || sudo apt-get install -y --no-install-recommends qemu-user qemu-user-binfmt
+          if command -v update-binfmts >/dev/null; then
+            sudo update-binfmts --enable qemu-aarch64 || true
+          else
+            sudo systemctl restart systemd-binfmt || sudo /usr/lib/systemd/systemd-binfmt || true
+          fi
+          # Lieber hier scheitern als mitten im Image-Bau
+          command -v qemu-aarch64-static || command -v qemu-aarch64 || { echo "qemu fuer aarch64 fehlt"; exit 1; }
+          test -e /proc/sys/fs/binfmt_misc/qemu-aarch64 || { echo "binfmt qemu-aarch64 nicht registriert"; exit 1; }
 
       - name: Raspberry Pi Image bauen
         env:
