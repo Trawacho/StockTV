@@ -221,10 +221,17 @@ sudo ss -tlnp | grep 8080
 
 StockTV läuft auf Windows (x64) als **Windows-Dienst**. Es gibt zwei Installationswege:
 
+> **Voraussetzungen:** 64-Bit-Windows (x64) mit Edge oder Chrome (für den Kiosk-Modus). Auf 32-Bit-Windows
+> bricht das Skript mit einer Meldung ab; ein 32-Bit-Build wird nicht angeboten.
+>
+> **Sicherheitswarnung beim Start?** Eine aus dem Internet geladene Skriptdatei fragt vor der Ausführung nach
+> (*„Führen Sie ausschließlich vertrauenswürdige Skripts aus …“*). Vorher einmal `Unblock-File .\install-service.ps1`
+> ausführen oder mit `powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1` starten.
+
 | | [Methode 1: Automatisch](#methode-1-automatisch-von-github-empfohlen) | [Methode 2: Manuelles ZIP](#methode-2-manuelles-zip-ohne-internetzugang) |
 |---|---|---|
 | Voraussetzung | Internetzugang am Zielrechner | GitHub-Release-ZIP |
-| Kiosk-Modus | Optional (`-Kiosk`) | Optional (nachträglich) |
+| Kiosk-Modus | Wird beim Start abgefragt | Wird beim Start abgefragt |
 | Aufwand | Minimal | Minimal |
 
 ---
@@ -235,28 +242,39 @@ StockTV läuft auf Windows (x64) als **Windows-Dienst**. Es gibt zwei Installati
 2. PowerShell als Administrator öffnen, in das Verzeichnis mit der heruntergeladenen Datei wechseln und ausführen:
 
 ```powershell
-.\install-service.ps1 -Download
+.\install-service.ps1
 ```
 
-Mit Kiosk-Modus:
+Das Skript fragt beim Start drei Dinge ab (`J` = ja, `N` = nein, Enter = Vorgabe in Großbuchstaben):
+
+1. **Aktuelle Version von GitHub herunterladen?** — Vorgabe *ja*, wenn neben dem Skript kein StockTV-Paket liegt
+2. **Windows-Dienst installieren / aktualisieren?** — Vorgabe *ja*
+3. **Kiosk-Modus einrichten?** — Vorgabe *ja* (war Kiosk schon eingerichtet, wird er ohne Rückfrage erneuert)
+
+Bei „Ja“ auf die erste Frage lädt das Skript das neueste `stocktv-windows-x64.zip` von GitHub Releases,
+entpackt es in ein temporäres Verzeichnis und installiert den Windows-Dienst.
+Fehlt das Paket (z. B. liegt das Skript allein in `C:\`) und wird nicht heruntergeladen, bricht das Skript
+vor jeder Änderung mit einer Meldung ab.
+
+**Ohne Rückfragen** (Skripte, Fernwartung): Parameter beantworten die Fragen vorab, `-NoPrompt` unterdrückt den Rest
+(nicht gesetzte Optionen = Standard: kein Download, Dienst ja, kein Kiosk):
 
 ```powershell
-.\install-service.ps1 -Download -Kiosk
+.\install-service.ps1 -NoPrompt -Download -Kiosk     # Download + Dienst + Kiosk
+.\install-service.ps1 -NoPrompt -NoService -Kiosk    # nur Kiosk, kein Dienst
 ```
-
-Das Skript lädt automatisch das neueste `stocktv-windows-x64.zip` von GitHub Releases,
-entpackt es in ein temporäres Verzeichnis und installiert den Windows-Dienst.
 
 > Falls die **ExecutionPolicy** das Starten verhindert, einmalig so aufrufen:
 > ```powershell
-> powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1 -Download
+> powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1
 > ```
 
 ### Methode 2: Manuelles ZIP (ohne Internetzugang)
 
 1. `stocktv-windows-x64.zip` von [GitHub Releases](https://github.com/Trawacho/StockTV/releases) herunterladen
 2. ZIP auf den Zielrechner kopieren und entpacken (z.B. nach `C:\StockTV-Install\`)
-3. PowerShell als Administrator öffnen und ausführen:
+3. PowerShell öffnen und im entpackten Ordner ausführen (die Frage nach dem Download mit `N` beantworten;
+   die Rechte werden bei Bedarf automatisch erhöht):
    ```powershell
    cd C:\StockTV-Install
    .\install-service.ps1
@@ -265,7 +283,7 @@ entpackt es in ein temporäres Verzeichnis und installiert den Windows-Dienst.
 
 ### Kiosk-Modus (Windows)
 
-Mit `-Kiosk` öffnet Edge oder Chrome bei jeder Benutzeranmeldung automatisch im Vollbild
+Mit Kiosk-Modus (Frage beim Start bzw. `-Kiosk`) öffnet Edge oder Chrome bei jeder Benutzeranmeldung automatisch im Vollbild
 ohne jede Browserleiste (`--kiosk`). Ideal für TV-Displays, auf denen kein manueller Start
 notwendig sein soll. Unterstützte Browser (in dieser Reihenfolge gesucht): Microsoft Edge, Google Chrome.
 
@@ -278,20 +296,20 @@ notwendig sein soll. Unterstützte Browser (in dieser Reihenfolge gesucht): Micr
 - Windows Scheduled Task `StockTV Kiosk` — führt das Skript bei Anmeldung jedes Benutzers aus
 - Sentinel-Datei `C:\StockTV\.kiosk` — merkt sich, dass Kiosk aktiv ist; bei Updates wird er automatisch neu eingerichtet
 
-**Kiosk nachträglich aktivieren:**
-
-```powershell
-.\install-service.ps1 -Kiosk
-```
+**Kiosk nachträglich aktivieren:** Skript erneut starten und die Kiosk-Frage mit `J` beantworten
+(oder `.\install-service.ps1 -NoPrompt -NoService -Kiosk`, wenn nur der Kiosk neu eingerichtet werden soll).
 
 **Kiosk deaktivieren** (ohne Dienst zu entfernen):
 
 ```powershell
 .\install-service.ps1 -Uninstall
-.\install-service.ps1 -Download    # neu installieren ohne -Kiosk
+.\install-service.ps1              # neu installieren, Kiosk-Frage mit N beantworten
 ```
 
 ### Dienstverwaltung (Windows)
+
+Die folgenden Befehle brauchen eine PowerShell, die **als Administrator** geöffnet wurde. Ohne Administratorrechte
+meldet `Start-Service` „Der Dienst … kann nicht auf dem Computer . geöffnet werden“.
 
 ```powershell
 # Status anzeigen
