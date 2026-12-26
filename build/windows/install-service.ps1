@@ -265,9 +265,12 @@ Write-Host ("   Dienst:  " + $(if ($NoService) { "nein" } else { "ja" }))
 Write-Host ("   Kiosk:   " + $(if ($Kiosk) { "ja" } else { "nein" }))
 Write-Host "==========================================`n"
 
-# Dienst stoppen und auf vollstaendiges Beenden warten (mind. 30 Sek.)
+# Quelle und Ziel identisch (Skript laeuft aus dem Installationsverzeichnis): es gibt nichts zu kopieren
+$needCopy = (Resolve-Path $SourceDir).Path.TrimEnd('\') -ine $(if (Test-Path $InstallDir) { (Resolve-Path $InstallDir).Path.TrimEnd('\') } else { "" })
+
+# Dienst stoppen und auf vollstaendiges Beenden warten (mind. 30 Sek.) - nur noetig, wenn Dateien ersetzt werden
 $existingSvc = Get-Service $ServiceName -ErrorAction SilentlyContinue
-if ($existingSvc -and $existingSvc.Status -eq "Running") {
+if ($needCopy -and $existingSvc -and $existingSvc.Status -eq "Running") {
     Write-Host "Stoppe laufenden Dienst (warte mind. 30 Sek.)..."
     Stop-Service $ServiceName -Force
     $minWait = 30
@@ -290,7 +293,7 @@ Write-Host "Kopiere Dateien nach $InstallDir ..."
 if (-not (Test-Path $InstallDir)) {
     New-Item $InstallDir -ItemType Directory -Force | Out-Null
 }
-if ((Resolve-Path $SourceDir).Path.TrimEnd('\') -ine (Resolve-Path $InstallDir).Path.TrimEnd('\')) {
+if ($needCopy) {
     Copy-Item -Path "$SourceDir\*" -Destination $InstallDir -Recurse -Force
 } else {
     Write-Host "Quelle und Ziel sind identisch - Kopieren entfaellt."
@@ -446,7 +449,7 @@ if ($Kiosk) {
 
     Write-Host "  Windows-Systemmeldungen deaktiviert."
 
-    # Scheduled Task anlegen / aktualisieren (laeuft fuer alle Benutzer der Gruppe Users)
+    # Scheduled Task anlegen / aktualisieren (laeuft fuer alle Benutzer der Gruppe "Users")
     $action = New-ScheduledTaskAction `
         -Execute "powershell.exe" `
         -Argument "-NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$KIOSK_SCRIPT`""
@@ -457,8 +460,10 @@ if ($Kiosk) {
         -ExecutionTimeLimit ([TimeSpan]::Zero) `
         -MultipleInstances IgnoreNew
 
+    # Gruppe ueber die SID angeben: der Name ist sprachabhaengig ("BUILTIN\Benutzer" auf deutschem Windows),
+    # "BUILTIN\Users" scheitert dort mit 0x80070534 (Zuordnung von Kontennamen und SIDs).
     $principal = New-ScheduledTaskPrincipal `
-        -GroupId "BUILTIN\Users" `
+        -GroupId "S-1-5-32-545" `
         -RunLevel Limited
 
     Register-ScheduledTask `
@@ -467,7 +472,13 @@ if ($Kiosk) {
         -Trigger $trigger `
         -Principal $principal `
         -Settings $settings `
-        -Force | Out-Null
+        -Force `
+        -ErrorAction Stop | Out-Null
+
+    # Register-ScheduledTask meldet manche Fehler nur als nicht abbrechenden Fehler - deshalb nachpruefen
+    if (-not (Get-ScheduledTask -TaskName $KIOSK_TASK -ErrorAction SilentlyContinue)) {
+        Exit-WithError "Der geplante Task '$KIOSK_TASK' konnte nicht angelegt werden (siehe Meldung oben)."
+    }
 
     Write-Host "  Scheduled Task '$KIOSK_TASK' registriert."
 
