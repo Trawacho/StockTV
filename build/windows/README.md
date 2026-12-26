@@ -40,21 +40,24 @@ Ausgabe: `build/windows/publish/` + `build/windows/stocktv-windows-x64.zip`
 
 **Lokales PowerShell-Skript** — Läuft direkt auf dem Zielrechner (als Administrator). Installiert oder aktualisiert StockTV als Windows Service.
 
-**Neueste Version automatisch von GitHub laden und installieren:**
-```powershell
-# Als Administrator:
-.\install-service.ps1 -Download
-```
+**Interaktiv (Normalfall):** Das Skript fragt beim Start, was es tun soll:
 
-**Erstinstallation aus lokal entpacktem ZIP:**
+1. Aktuelle Version von GitHub herunterladen? *(Vorgabe ja, wenn neben dem Skript kein Paket liegt)*
+2. Windows-Dienst installieren / aktualisieren? *(Vorgabe ja)*
+3. Kiosk-Modus einrichten? *(Vorgabe ja; war er schon eingerichtet, wird er ohne Rückfrage erneuert)*
+
 ```powershell
-# Als Administrator (im entpackten Verzeichnis):
 .\install-service.ps1
 ```
 
-**Mit eigenem Installationsverzeichnis:**
+Wird nicht heruntergeladen und liegt kein vollständiges Paket (`StockTvBlazor.exe`, mit Kiosk auch
+`start-kiosk.ps1`) neben dem Skript, bricht es vor jeder Änderung mit einer Meldung ab.
+
+**Ohne Rückfragen (Skripte, Fernwartung):**
 ```powershell
-.\install-service.ps1 -Download -InstallDir "D:\StockTV" -Port 8080
+.\install-service.ps1 -NoPrompt -Download -Kiosk              # Download + Dienst + Kiosk
+.\install-service.ps1 -NoPrompt -NoService -Kiosk             # nur Kiosk, kein Dienst
+.\install-service.ps1 -NoPrompt -Download -InstallDir "D:\StockTV" -Port 8080
 ```
 
 **Eigener bzw. zufälliger API-Schlüssel für die REST-Schnittstelle:**
@@ -70,8 +73,10 @@ Ausgabe: `build/windows/publish/` + `build/windows/stocktv-windows-x64.zip`
 
 | Parameter      | Standard     | Beschreibung |
 |----------------|--------------|---|
-| `-Download`    | *(Switch)*   | Neueste Version automatisch von GitHub Releases laden |
-| `-Kiosk`          | *(Switch)*      | Kiosk-Modus aktivieren: Browser startet bei Anmeldung automatisch |
+| `-Download`    | *(Switch)*   | Beantwortet die Download-Frage mit *ja*: neueste Version von GitHub Releases laden |
+| `-Kiosk`          | *(Switch)*      | Beantwortet die Kiosk-Frage mit *ja*: Browser startet bei Anmeldung automatisch |
+| `-NoService`   | *(Switch)*   | Beantwortet die Dienst-Frage mit *nein*: Dienst und Firewall-Regeln nicht anlegen |
+| `-NoPrompt`    | *(Switch)*   | Keine Rückfragen; nicht gesetzte Optionen = Vorgabe (kein Download, Dienst ja, kein Kiosk) |
 | `-KioskUser`      | `stocktv-kiosk` | Name des lokalen Kiosk-Benutzers |
 | `-KioskPassword`  | `stocktv`       | Passwort des Kiosk-Benutzers |
 | `-SourceDir`   | Skript-Verzeichnis | Quellverzeichnis mit den App-Dateien (ohne `-Download`) |
@@ -84,6 +89,12 @@ Ausgabe: `build/windows/publish/` + `build/windows/stocktv-windows-x64.zip`
 
 **Hinweis:** Das Skript erhöht die Rechte automatisch (UAC-Prompt), falls es nicht als Administrator gestartet wurde.
 
+**Voraussetzung:** 64-Bit-Windows (x64). Auf 32-Bit-Windows bricht das Skript mit einer Meldung ab (der Dienst würde
+sonst mit Ereignis 7000 „nicht kompatibel“ scheitern); ein 32-Bit-Build wird nicht angeboten.
+
+**Sicherheitswarnung beim Start?** Eine aus dem Internet geladene Skriptdatei fragt vor der Ausführung nach. Vorher einmal
+`Unblock-File .\install-service.ps1` ausführen oder mit `powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1` starten.
+
 Falls die **ExecutionPolicy** das Starten verhindert, einmalig so aufrufen:
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1
@@ -95,26 +106,22 @@ powershell.exe -ExecutionPolicy Bypass -File .\install-service.ps1
 
 ### Variante A — Automatisch von GitHub (empfohlen)
 
-Nur `install-service.ps1` auf den Zielrechner kopieren, dann als Administrator:
+Nur `install-service.ps1` auf den Zielrechner kopieren und ausführen. Die Frage nach dem Download mit `J`
+beantworten (ist die Vorgabe, wenn kein Paket neben dem Skript liegt), dann Dienst- und Kiosk-Frage:
 
 ```powershell
-.\install-service.ps1 -Download
+.\install-service.ps1
 ```
 
-Mit Kiosk-Modus:
-
-```powershell
-.\install-service.ps1 -Download -Kiosk
-```
-
-Das Skript lädt automatisch das neueste `stocktv-windows-x64.zip` von GitHub Releases,
+Das Skript lädt dann das neueste `stocktv-windows-x64.zip` von GitHub Releases,
 entpackt es in ein temporäres Verzeichnis und installiert den Windows-Dienst.
 
 ### Variante B — Manuelles ZIP (ohne Internetzugang)
 
 1. `stocktv-windows-x64.zip` von [GitHub Releases](https://github.com/Trawacho/StockTV/releases) herunterladen
 2. ZIP auf den Zielrechner kopieren und entpacken (z.B. nach `C:\StockTV-Install\`)
-3. PowerShell als Administrator öffnen und ausführen:
+3. PowerShell öffnen und im entpackten Ordner ausführen (Download-Frage mit `N` beantworten,
+   die Rechte werden bei Bedarf automatisch erhöht):
    ```powershell
    cd C:\StockTV-Install
    .\install-service.ps1
@@ -131,7 +138,7 @@ entpackt es in ein temporäres Verzeichnis und installiert den Windows-Dienst.
 
 ## Kiosk-Modus
 
-Mit `-Kiosk` öffnet Edge oder Chrome bei jeder Benutzeranmeldung automatisch im Vollbild ohne
+Mit Kiosk-Modus (Frage beim Start bzw. `-Kiosk`) öffnet Edge oder Chrome bei jeder Benutzeranmeldung automatisch im Vollbild ohne
 jede Browserleiste (`--kiosk`). Ideal für TV-Displays, auf denen kein manueller Start notwendig sein soll.
 
 **Was der Kiosk-Modus einrichtet:**
@@ -155,8 +162,10 @@ jede Browserleiste (`--kiosk`). Ideal für TV-Displays, auf denen kein manueller
 
 **Kiosk nachträglich aktivieren:**
 
+Skript erneut starten und die Kiosk-Frage mit `J` beantworten, oder nur den Kiosk neu einrichten:
+
 ```powershell
-.\install-service.ps1 -Kiosk
+.\install-service.ps1 -NoPrompt -NoService -Kiosk
 ```
 
 **Zwei Bildschirme:**
@@ -169,12 +178,14 @@ jede Browserleiste (`--kiosk`). Ideal für TV-Displays, auf denen kein manueller
 
 ```powershell
 .\install-service.ps1 -Uninstall
-.\install-service.ps1 -Download    # neu installieren ohne -Kiosk
+.\install-service.ps1              # neu installieren, Kiosk-Frage mit N beantworten
 ```
 
 ---
 
 ## Dienstverwaltung
+
+Die Befehle brauchen eine PowerShell **als Administrator**; sonst meldet `Start-Service` „Der Dienst … kann nicht auf dem Computer . geöffnet werden“.
 
 ```powershell
 # Status anzeigen

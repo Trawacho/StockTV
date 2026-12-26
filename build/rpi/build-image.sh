@@ -77,7 +77,16 @@ echo ""
 }
 
 # Tools prüfen
-for cmd in qemu-aarch64-static kpartx parted resize2fs losetup curl xz; do
+# QEMU-Binary: aeltere Systeme: qemu-aarch64-static (qemu-user-static),
+# Ubuntu 26.04+: statisches qemu-aarch64 aus dem Paket qemu-user
+QEMU_BIN=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
+if [ -z "$QEMU_BIN" ]; then
+    echo -e "${RED}Fehler: weder qemu-aarch64-static noch qemu-aarch64 gefunden.${NC}"
+    echo "  sudo apt-get install qemu-user-static binfmt-support   (oder: qemu-user qemu-user-binfmt)"
+    exit 1
+fi
+
+for cmd in kpartx parted resize2fs losetup curl xz; do
     command -v "$cmd" &>/dev/null || {
         echo -e "${RED}Fehler: '$cmd' fehlt.${NC}"
         echo "  sudo apt-get install qemu-user-static binfmt-support kpartx parted e2fsprogs curl xz-utils"
@@ -133,7 +142,7 @@ mount -t proc proc    "$MNT/proc"
 cp /etc/resolv.conf "$MNT/etc/resolv.conf"
 
 # QEMU für ARM64-Emulation
-cp /usr/bin/qemu-aarch64-static "$MNT/usr/bin/"
+cp "$QEMU_BIN" "$MNT/usr/bin/qemu-aarch64-static"
 
 # ---- 5. App-Dateien ins Image kopieren ---------------------
 echo "Kopiere StockTV App nach $APP_DIR..."
