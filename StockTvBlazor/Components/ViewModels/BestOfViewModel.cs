@@ -8,7 +8,7 @@ public class BestOfViewModel(SettingsService settingsService, MatchService match
 {
 	public string HeaderText => _isDemoMode
 		? $"{HeaderTextBasis}    Spiel: {DemoData.SpielNummer}    Kehre: {DemoData.KehreAnzahl}"
-		: $"{HeaderTextBasis}    Spiel: {CurrentMatch.CurrentGame.GameNumber}    Kehre: {LaufendeKehre}";
+		: $"{HeaderTextBasis}    Spiel: {CurrentMatch.CurrentGame.GameNumber}    Kehre: {CurrentMatch.CurrentGame.Turns.Count}";
 
 	public override string LeftPoints => _isDemoMode
 		? DemoData.LeftPoints
