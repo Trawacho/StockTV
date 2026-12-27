@@ -27,7 +27,7 @@ public sealed class DisplayController(
 	public ActionResult<AnspielFrameDto> GetAnspielFrame()
 	{
 		var frame = settingsService.CurrentSettings.UI.AnspielFrame;
-		return new AnspielFrameDto(frame.ShowFrame, frame.FrameWidthPx);
+		return new AnspielFrameDto(frame.ShowFrame, frame.FrameWidthPx, frame.WechselJeKehre);
 	}
 
 	/// <summary>
@@ -44,17 +44,18 @@ public sealed class DisplayController(
 
 		// Vorab pruefen, damit der Aufrufer den Fehler sieht - ausgefuehrt wird spaeter in der
 		// Warteschlange, wie alle Aenderungen von aussen.
-		if (request.ShowFrame is null && request.FrameWidthPx is null)
-			return BadRequest(new ActionResponse("InvalidRequest", "Es wurde weder showFrame noch frameWidthPx uebergeben.", null));
+		if (request.ShowFrame is null && request.FrameWidthPx is null && request.WechselJeKehre is null)
+			return BadRequest(new ActionResponse("InvalidRequest", "Es wurde weder showFrame noch frameWidthPx noch wechselJeKehre uebergeben.", null));
 
 		if (request.FrameWidthPx is < AnspielFrameSettings.MinWidthPx or > AnspielFrameSettings.MaxWidthPx)
 			return BadRequest(new ActionResponse("InvalidRequest",
 				$"frameWidthPx muss zwischen {AnspielFrameSettings.MinWidthPx} und {AnspielFrameSettings.MaxWidthPx} liegen.", null));
 
-		logger.LogInformation("Anspiel-Rahmen ueber REST: ShowFrame={Show}, FrameWidthPx={Width}",
-			request.ShowFrame?.ToString() ?? "unveraendert", request.FrameWidthPx?.ToString() ?? "unveraendert");
+		logger.LogInformation("Anspiel-Rahmen ueber REST: ShowFrame={Show}, FrameWidthPx={Width}, WechselJeKehre={Wechsel}",
+			request.ShowFrame?.ToString() ?? "unveraendert", request.FrameWidthPx?.ToString() ?? "unveraendert",
+			request.WechselJeKehre?.ToString() ?? "unveraendert");
 
-		commands.Enqueue(() => { settingsService.SetAnspielFrame(request.ShowFrame, request.FrameWidthPx); });
+		commands.Enqueue(() => { settingsService.SetAnspielFrame(request.ShowFrame, request.FrameWidthPx, request.WechselJeKehre); });
 
 		return Accepted(new ActionResponse("Ok", "Anspiel-Rahmen wurde angenommen.", null));
 	}
@@ -63,7 +64,8 @@ public sealed class DisplayController(
 /// <summary>Der Anspiel-Rahmen, wie er gerade eingestellt ist.</summary>
 /// <param name="ShowFrame">Rahmen statt Sonderzeichen anzeigen.</param>
 /// <param name="FrameWidthPx">Rahmenstaerke in Pixeln (1-10).</param>
-public sealed record AnspielFrameDto(bool ShowFrame, int FrameWidthPx);
+/// <param name="WechselJeKehre">Anspiel wechselt mit jeder Kehre die Seite.</param>
+public sealed record AnspielFrameDto(bool ShowFrame, int FrameWidthPx, bool WechselJeKehre);
 
 /// <summary>Aenderung am Anspiel-Rahmen. Mindestens ein Feld muss gesetzt sein.</summary>
 public sealed class AnspielFrameUpdateDto
@@ -73,4 +75,7 @@ public sealed class AnspielFrameUpdateDto
 
 	/// <summary>Rahmenstaerke in Pixeln, 1-10. Weglassen = unveraendert.</summary>
 	public int? FrameWidthPx { get; set; }
+
+	/// <summary>Anspiel wechselt mit jeder Kehre die Seite. Weglassen = unveraendert.</summary>
+	public bool? WechselJeKehre { get; set; }
 }

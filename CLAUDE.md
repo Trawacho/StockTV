@@ -258,7 +258,7 @@ Gerätedatei liegt (Target `CopyDevDeviceConfig` im csproj). Nicht im Publish en
 | `GET /api/v1/config` · `POST /api/v1/config/api-key` | *(neu, kein NetMQ-Gegenstück)* |
 | `GET` / `PUT /api/v1/display/anspiel-frame` | *(neu, nur REST — `UI.AnspielFrame`)* |
 
-`PUT /api/v1/display/anspiel-frame` nimmt `{ "showFrame": bool?, "frameWidthPx": 1-10? }`; ein
+`PUT /api/v1/display/anspiel-frame` nimmt `{ "showFrame": bool?, "frameWidthPx": 1-10?, "wechselJeKehre": bool? }`; ein
 weggelassenes Feld bleibt unverändert. Bewusst ein eigener Endpunkt: Das 10-Byte-Paket von
 `SetSettings` und NetMQ bleiben unverändert.
 
@@ -266,6 +266,8 @@ weggelassenes Feld bleibt unverändert. Bewusst ein eigener Endpunkt: Das 10-Byt
 Kehre 1. `Models/AnspielWechsel.FuerKehre` verschiebt die Markierung in geraden Kehren (laufende Kehre =
 eingetragen + 1, höchstens die letzte) auf die andere Seite, außen am Namen. `BaseViewModel.LeftTeamName`/
 `RightTeamName` liefern schon die Namen für die laufende Kehre – Rahmen, Zeichen und `/display2` ziehen mit.
+Nur wenn `UI.AnspielFrame.WechselJeKehre` eingeschaltet ist (Standard: aus). Auch der Rahmen ist standardmäßig aus (`ShowFrame`). Eingestellt wird das Anspiel (Rahmen/Zeichen,
+Stärke, Wechsel) nur auf `/themes`, Reiter „Anspiel“, nicht im Tastaturmenü `/settings`.
 **Kopfzeile:** `Kopf(...)` in `MirrorableGamePageBase` zeigt „verbinde …“, solange die Seite nur vorab gerendert ist(`RendererInfo.IsInteractive` falsch) – Tasten gingen in der Zeit verloren, ohne dass man es sah. Spiel und Kehre (Zahl der eingetragenen Kehren, beginnt bei 0) stehen von Anfang an im Kopf.
 
 **SignalR-Hub `/hubs/stocktv`** ersetzt den PUB-Socket 4748: `ResultChanged` (bei jeder Eingabe),

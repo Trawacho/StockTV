@@ -121,14 +121,19 @@ public abstract class BaseViewModel : IPageViewModel
 
 	public string RightTeamName => _isDemoMode ? DemoData.RightTeamName : TeamNamenFuerKehre().Rechts;
 
-	/// <summary>Namen der laufenden Begegnung; die Anspiel-Markierung wechselt mit jeder Kehre die Seite.</summary>
+	/// <summary>Namen der laufenden Begegnung; die Anspiel-Markierung wechselt auf Wunsch mit jeder Kehre die Seite.</summary>
 	private (string Links, string Rechts) TeamNamenFuerKehre()
 	{
 		var begegnung = CurrentMatch.Begegnungen.FirstOrDefault(b => b.Spielnummer == CurrentMatch.CurrentGame.GameNumber);
 		if (begegnung is null) return (string.Empty, string.Empty);
 
 		var rechtsNachLinks = _settingsService.CurrentSettings.UI.CurrentRichtung == UiSettings.Richtung.Links;
-		return AnspielWechsel.FuerKehre(begegnung.TeamNameLeft(rechtsNachLinks), begegnung.TeamNameRight(rechtsNachLinks), LaufendeKehre);
+		var links = begegnung.TeamNameLeft(rechtsNachLinks);
+		var rechts = begegnung.TeamNameRight(rechtsNachLinks);
+
+		return _settingsService.CurrentSettings.UI.AnspielFrame.WechselJeKehre
+			? AnspielWechsel.FuerKehre(links, rechts, LaufendeKehre)
+			: (links, rechts);
 	}
 
 	#endregion
