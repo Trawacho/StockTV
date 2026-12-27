@@ -382,7 +382,8 @@ siehe `Services/PlatformInfoService.cs`). `PUBLIC_HOST` Env-Variable überschrei
 ## Schriften
 
 Die App liefert die wählbaren Schriften selbst aus (`wwwroot/fonts/`, `css/StockTV_Fonts.css`, SIL OFL): Roboto
-(Standard), Roboto Condensed, Barlow Semi Condensed, Atkinson Hyperlegible Next. Keine Systemschriften: Sie fehlen
+(Standard), Roboto Condensed, Barlow Semi Condensed, Atkinson Hyperlegible Next,
+Saira Semi Condensed. Keine Systemschriften: Sie fehlen
 auf dem Gerät, das die Seite anzeigt, und dann passen die Texte nicht. `UI.FontFamily` wirkt über `--font-family`
 auf die Anzeigeseiten (`FontService.Resolve`), alle anderen Seiten nutzen Roboto. Neue Schrift = Dateien,
 `@font-face` und Eintrag in `FontService`.

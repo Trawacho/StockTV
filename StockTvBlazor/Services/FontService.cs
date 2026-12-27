@@ -14,7 +14,8 @@ public class FontService
 		DefaultFont,
 		"Roboto Condensed",
 		"Barlow Semi Condensed",
-		"Atkinson Hyperlegible Next"
+		"Atkinson Hyperlegible Next",
+		"Saira Semi Condensed"
 	];
 
 	public IReadOnlyList<string> GetAvailableFonts() => _fonts;
