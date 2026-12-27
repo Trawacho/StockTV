@@ -28,7 +28,8 @@ public class CustomTheme : ITheme
 	public bool IsBuiltIn => false;
 
 	/// <summary>
-	/// Optional: Welches Standard-Theme (Hell/Dunkel) ist die Basis dieses Custom Themes
+	/// Kennzeichen: Dieses Theme steht fuer Hell bzw. Dunkel und ersetzt dort das Standard-Theme.
+	/// Je Kennzeichen hoechstens ein Theme; null = nur auf /themes sichtbar.
 	/// </summary>
 	public UiSettings.Theme? BaseTheme { get; set; }
 

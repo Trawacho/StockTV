@@ -90,12 +90,13 @@
                     </div>
 
                     <div class="field">
-                        <label>Basis-Theme (optional)</label>
+                        <label>Verwenden als</label>
                         <select value="@_baseThemeValue" @onchange="OnBaseThemeChanged">
-                            <option value="-1">-- Keine Basis --</option>
-                            <option value="0">Hell</option>
-                            <option value="1">Dunkel</option>
+                            <option value="-1">-- nicht verwendet --</option>
+                            <option value="0">Hell-Theme</option>
+                            <option value="1">Dunkel-Theme</option>
                         </select>
+                        <small>Je ein eigenes Theme kann für Hell und für Dunkel gelten. Nur diese beiden sind in den Einstellungen und über die Verwaltung wählbar.</small>
                     </div>
 
                     <div class="accordion" style="margin-top: 1rem;">

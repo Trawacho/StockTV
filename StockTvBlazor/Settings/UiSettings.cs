@@ -48,12 +48,12 @@ public class UiSettings
 	];
 
 	/// <summary>
-	/// Das aktuell aktive Theme. Fallback: Hell.
+	/// Das aktuell aktive Theme. Fallback: Hell (ggf. das eigene Hell-Theme).
 	/// </summary>
 	[JsonIgnore]
 	public ITheme ActiveTheme =>
 		AllThemes.FirstOrDefault(t => t.Id == ActiveThemeId)
-		?? _builtInThemes[0];
+		?? ThemeFor(Theme.Hell);
 
 	/// <summary>
 	/// Die aktuellen Farben basierend auf aktivem Theme und Richtung.
@@ -71,13 +71,81 @@ public class UiSettings
 	}
 
 	/// <summary>
-	/// Fügt ein neues Custom Theme hinzu und aktiviert es optional direkt.
+	/// Das Theme, das fuer Hell bzw. Dunkel steht: das so gekennzeichnete eigene Theme, sonst das
+	/// Standard-Theme. Nur diese beiden sind ueber /settings, NetMQ und REST waehlbar.
 	/// </summary>
-	public void AddCustomTheme(CustomTheme theme, bool activate = false)
+	public ITheme ThemeFor(Theme kennzeichen) =>
+		(ITheme?)CustomThemes.FirstOrDefault(t => t.BaseTheme == kennzeichen)
+		?? _builtInThemes.First(t => t.ThemeType == kennzeichen);
+
+	/// <summary>
+	/// Ob gerade Hell oder Dunkel gilt. Ein Theme ohne Kennzeichen (nur auf /themes angesehen) zaehlt
+	/// als Hell - wie bei GetSettings.
+	/// </summary>
+	[JsonIgnore]
+	public Theme ActiveKennzeichen => ActiveTheme switch
 	{
-		CustomThemes.Add(theme);
-		if (activate)
-			ActiveThemeId = theme.Id;
+		BuiltInTheme builtIn => builtIn.ThemeType,
+		CustomTheme custom => custom.BaseTheme ?? Theme.Hell,
+		_ => Theme.Hell
+	};
+
+	/// <summary>Schaltet zwischen Hell und Dunkel um.</summary>
+	public void ToggleTheme()
+	{
+		var next = ActiveKennzeichen == Theme.Hell ? Theme.Dunkel : Theme.Hell;
+		ActiveThemeId = ThemeFor(next).Id;
+	}
+
+	/// <summary>
+	/// Legt ein eigenes Theme an oder ersetzt es. Sein Kennzeichen (Hell/Dunkel) wird dabei allen
+	/// anderen Themes entzogen. War gerade Hell oder Dunkel aktiv, bleibt diese Wahl aktiv.
+	/// </summary>
+	public void AddOrUpdateCustomTheme(CustomTheme theme)
+	{
+		// Vom aktiven Theme abgelesen, bevor sich Kennzeichen verschieben. Das uebergebene Theme darf
+		// dasselbe Objekt wie in der Liste sein (/themes bearbeitet es direkt).
+		Theme? shown = ActiveTheme.Id == theme.Id ? null : ActiveTheme switch
+		{
+			BuiltInTheme builtIn => builtIn.ThemeType,
+			CustomTheme custom => custom.BaseTheme,
+			_ => null
+		};
+
+		var idx = CustomThemes.FindIndex(t => t.Id == theme.Id);
+		if (idx >= 0)
+			CustomThemes[idx] = theme;
+		else
+			CustomThemes.Add(theme);
+
+		if (theme.BaseTheme is not null)
+		{
+			foreach (var other in CustomThemes.Where(t => t.Id != theme.Id && t.BaseTheme == theme.BaseTheme))
+				other.BaseTheme = null;
+		}
+
+		// Das gerade bearbeitete Theme bleibt sichtbar, auch wenn sich sein Kennzeichen aendert.
+		if (shown is not null)
+			ActiveThemeId = ThemeFor(shown.Value).Id;
+	}
+
+	/// <summary>
+	/// Aeltere Dateien koennen mehrere Themes mit demselben Kennzeichen enthalten. Es bleibt beim
+	/// aktiven, sonst beim ersten; die anderen verlieren nur das Kennzeichen, nicht ihre Farben.
+	/// </summary>
+	/// <returns>true, wenn etwas geaendert wurde.</returns>
+	public bool EnsureUniqueThemeMarks()
+	{
+		var surplus = CustomThemes
+			.Where(t => t.BaseTheme is not null)
+			.GroupBy(t => t.BaseTheme)
+			.SelectMany(g => g.OrderByDescending(t => t.Id == ActiveThemeId).Skip(1))
+			.ToList();
+
+		foreach (var theme in surplus)
+			theme.BaseTheme = null;
+
+		return surplus.Count > 0;
 	}
 
 	/// <summary>
@@ -116,13 +184,15 @@ public class UiSettings
 	}
 
 	/// <summary>
-	/// Entfernt ein Custom Theme. Falls es aktiv war, wird auf Hell zurückgefallen.
+	/// Entfernt ein Custom Theme. War es aktiv, gilt das Standard-Theme derselben Seite, ohne
+	/// Kennzeichen Hell.
 	/// </summary>
 	public void RemoveCustomTheme(Guid id)
 	{
+		var kennzeichen = CustomThemes.FirstOrDefault(t => t.Id == id)?.BaseTheme ?? Theme.Hell;
 		CustomThemes.RemoveAll(t => t.Id == id);
 
 		if (ActiveThemeId == id)
-			ActiveThemeId = HellThemeId;
+			ActiveThemeId = ThemeFor(kennzeichen).Id;
 	}
 }
