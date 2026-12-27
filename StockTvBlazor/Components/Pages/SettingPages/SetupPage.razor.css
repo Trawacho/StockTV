@@ -2,7 +2,7 @@
     height: 100%;
     display: flex;
     box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 /* Blockierte Zustaende (kein Pi / Werte hinterlegt) rendern nur ein <h3>+<p> direkt in .setup-page -

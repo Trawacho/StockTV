@@ -710,4 +710,6 @@ Als URL muss dann die IP-Adresse von StockTV auf der genutzten Bahn genutzt werd
 ### Einstellung der Themes
 
 Ab der Version v1.7.0 können die Farben für die Darstellung selbst angepasst werden. Es können beliebig viele eigene Themes erstellt werden. Unter „Verwenden als" wird eines davon als Hell-Theme und eines als Dunkel-Theme gekennzeichnet; es ersetzt dann das mitgelieferte Standard-Theme „Hell" bzw. „Dunkel". In den Einstellungen am Gerät und über die zentrale Verwaltung wählt man nur zwischen Hell und Dunkel.
+
+Im Reiter „Schrift" stehen vier mitgelieferte Schriften zur Wahl (Standard: Roboto). Sie werden von StockTV selbst ausgeliefert und sehen dadurch auf Anzeige, Tablet und PC gleich aus, auch ohne Internet.
 Nutzt dafür einen Rechner, der im selben Netzwerk wie die StockTV-PCs ist, und öffnet im Browser die Themes-Seite, z.B. `http://192.168.1.50:8080/themes`.

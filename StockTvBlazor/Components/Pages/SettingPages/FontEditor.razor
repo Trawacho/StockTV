@@ -16,11 +16,10 @@
                 <div class="accordion-body font-weight-section">
                     <div class="font-weight-field">
                         <label>Schriftart (optional)</label>
-                        <select value="@SettingsService.CurrentSettings.UI.FontFamily" @onchange="OnFontFamilyChanged">
-                            <option value="">-- Standard --</option>
+                        <select value="@StockTvBlazor.Services.FontService.Resolve(SettingsService.CurrentSettings.UI.FontFamily)" @onchange="OnFontFamilyChanged">
                             @foreach (var font in FontService.GetAvailableFonts())
                             {
-                                <option value="@font">@font</option>
+                                <option value="@font">@(font == StockTvBlazor.Services.FontService.DefaultFont ? $"{font} (Standard)" : font)</option>
                             }
                         </select>
                     </div>
