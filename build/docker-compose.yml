@@ -5,6 +5,7 @@ services:
     container_name: stocktvbahn1
     ports:
       - "8080:8080"
+      - "8098:8098"
       - "4747:4747"
       - "4748:4748"
     environment:
