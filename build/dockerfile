@@ -26,6 +26,7 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 
-EXPOSE 8080
+# 8080 Anzeige, 8098 REST, 4747/4748 NetMQ, 5353 mDNS
+EXPOSE 8080 8098 4747 4748 5353/udp
 
 ENTRYPOINT ["dotnet", "StockTvBlazor.dll"]
