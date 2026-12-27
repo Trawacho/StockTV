@@ -1,5 +1,5 @@
 html, body {
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Inter", Roboto, Arial, sans-serif;
+    font-family: Roboto, sans-serif; /* mitgeliefert, siehe css/StockTV_Fonts.css */
     overflow: hidden; /* Scrollbars ausblenden */
     height: 100%;
     margin: 0;
