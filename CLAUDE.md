@@ -372,6 +372,10 @@ siehe `Services/PlatformInfoService.cs`). `PUBLIC_HOST` Env-Variable überschrei
 - Built-in Themes: `Hell` (ID `…0001`), `Dunkel` (ID `…0002`)
 - Custom Themes via `JsonThemeRepository` persistiert, aktives Theme per GUID in `UiSettings.ActiveThemeId`
 - `ColorSettings` = aktives Theme + aktuelle Richtung
+- **Hell/Dunkel:** Ein eigenes Theme kann als Hell- oder Dunkel-Theme gekennzeichnet werden (`CustomTheme.BaseTheme`),
+  je Kennzeichen höchstens eines; die Zuweisung entzieht es dem bisherigen. `UiSettings.ThemeFor` liefert dieses,
+  sonst das Built-in. Nur diese beiden sind über `/settings`, NetMQ und REST wählbar. Weitere eigene Themes lassen
+  sich nur auf `/themes` ansehen und bearbeiten.
 
 ---
 

@@ -26,7 +26,7 @@ public class SettingsViewModel(SettingsService settingsService) : IDisposable
 	#region Display Values
 
 	//public string ThemeValue => _currentSettings.UI.CurrentTheme.ToString();
-	public string ThemeValue => _currentSettings.UI.ActiveTheme.Name;
+	public string ThemeValue => _currentSettings.UI.ActiveKennzeichen.ToString();
 
 	public string RichtungValue => _currentSettings.UI.CurrentRichtung.ToString();
 

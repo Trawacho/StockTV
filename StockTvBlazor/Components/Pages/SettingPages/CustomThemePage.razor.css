@@ -137,6 +137,13 @@
     color: #444;
 }
 
+.field small {
+    display: block;
+    max-width: 60ch;
+    margin-top: 0.35rem;
+    color: #666;
+}
+
 .field input[type="text"] {
     width: 100%;
     max-width: 320px;

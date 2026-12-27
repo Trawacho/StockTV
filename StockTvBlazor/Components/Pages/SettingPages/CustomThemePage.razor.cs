@@ -70,14 +70,13 @@ public partial class CustomThemePage : IDisposable
 		_previewColors = null;
 		var activeTheme = SettingsService.CurrentSettings.UI.ActiveTheme;
 		var templateColors = activeTheme.GetColors(SettingsService.CurrentSettings.UI.CurrentRichtung);
-		UiSettings.Theme? baseTheme = activeTheme is BuiltInTheme builtin ? builtin.ThemeType : null;
 		_editingTheme = new CustomTheme
 		{
 			Name = "Mein Theme",
-			Colors = CopyColors(templateColors),
-			BaseTheme = baseTheme
+			Colors = CopyColors(templateColors)
 		};
-		_baseThemeValue = baseTheme.HasValue ? (int)baseTheme.Value : -1;
+		// Ohne Kennzeichen: Sonst naehme das neue Theme beim Speichern einem anderen den Platz weg.
+		_baseThemeValue = -1;
 	}
 
 	private void EditTheme(CustomTheme theme)
