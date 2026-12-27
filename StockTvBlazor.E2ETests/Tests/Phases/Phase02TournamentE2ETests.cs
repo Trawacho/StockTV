@@ -186,15 +186,12 @@ public class Phase02TournamentE2ETests : PhaseTestBase
 
 			await PressKeyAsync("+", $"Spiel {game}/{numberOfGames} abgeschlossen mit Taste '+'");
 		}
-		// Nach dem letzten Spiel legt StockTV ein leeres Spiel ohne Begegnung an: keine Team-Namen, und im Kopf steht
-		// „alle Spiele beendet“ statt „Spiel 4“.
+		// Nach dem letzten Spiel legt StockTV ein leeres Spiel ohne Begegnung an: keine Team-Namen.
 		await ValidateDisplayAsync(
 			expectedGameNumber: null,
 			expectedTurnNumber: null,
 			expectedTeamLeft: null,
 			expectedTeamRight: null);
-		var kopf = await Fixture.Page.Locator(".score-row.header-text").TextContentAsync();
-		Assert.Contains("alle Spiele beendet", kopf);
 
 		Log(CurrentPhase, $"Sende ResetResult an Server nach Abschluss aller Spiele...");
 		Fixture.SendNetMqCommand("ResetResult");

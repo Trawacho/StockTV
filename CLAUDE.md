@@ -266,7 +266,7 @@ weggelassenes Feld bleibt unverändert. Bewusst ein eigener Endpunkt: Das 10-Byt
 Kehre 1. `Models/AnspielWechsel.FuerKehre` verschiebt die Markierung in geraden Kehren (laufende Kehre =
 eingetragen + 1, höchstens die letzte) auf die andere Seite, außen am Namen. `BaseViewModel.LeftTeamName`/
 `RightTeamName` liefern schon die Namen für die laufende Kehre – Rahmen, Zeichen und `/display2` ziehen mit.
-**Kopfzeile:** `Kopf(...)` in `MirrorableGamePageBase` zeigt „verbinde …“, solange die Seite nur vorab gerendert ist(`RendererInfo.IsInteractive` falsch) – Tasten gingen in der Zeit verloren, ohne dass man es sah. Im Turnier zeigt der Kopfnach dem letzten Spiel „alle Spiele beendet“ (`Match.AlleBegegnungenGespielt`); das leere Spiel danach bleibt, dieVerwaltung erkennt daran das Ende des letzten Spiels.
+**Kopfzeile:** `Kopf(...)` in `MirrorableGamePageBase` zeigt „verbinde …“, solange die Seite nur vorab gerendert ist(`RendererInfo.IsInteractive` falsch) – Tasten gingen in der Zeit verloren, ohne dass man es sah. Spiel und Kehre (Zahl der eingetragenen Kehren, beginnt bei 0) stehen von Anfang an im Kopf.
 
 **SignalR-Hub `/hubs/stocktv`** ersetzt den PUB-Socket 4748: `ResultChanged` (bei jeder Eingabe),
 `Alive` (alle 5 Sek.) und neu `SettingsChanged`. Der .NET-Client übergibt den Schlüssel als

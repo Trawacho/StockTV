@@ -9,7 +9,7 @@ public class TrainingViewModel(SettingsService settingsSerivce, MatchService mat
 {
 	public string HeaderText => _isDemoMode
 		? $"{HeaderTextBasis}     Kehre: {DemoData.KehreAnzahl}"
-		: $"{HeaderTextBasis}     Kehre: {LaufendeKehre}";
+		: $"{HeaderTextBasis}     Kehre: {CurrentMatch.CurrentGame.Turns.Count}";
 
 	public new string GetShellGridStyle() => "grid-template-columns: 100%;";
 }
