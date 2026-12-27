@@ -5,7 +5,7 @@ using StockTvBlazor.Settings;
 namespace StockTvBlazor.Components.Pages.SettingPages;
 
 /// <summary>
-/// Reiter "Anspiel" auf /themes: zentrale Einstellung des Anspiel-Rahmens fuer alle Themes.
+/// Reiter "Anspiel" auf /themes: zentrale Einstellung der Anspiel-Markierung fuer alle Themes.
 /// </summary>
 public partial class AnspielFrameEditor : IDisposable
 {

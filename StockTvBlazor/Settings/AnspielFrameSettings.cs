@@ -17,11 +17,15 @@ public class AnspielFrameSettings
 	public const int MaxWidthPx = 10;
 	public const int DefaultWidthPx = 3;
 
-	/// <summary>Rahmen statt Sonderzeichen anzeigen.</summary>
-	public bool ShowFrame { get; set; } = true;
+	/// <summary>Rahmen statt Sonderzeichen anzeigen. Standard ist aus.</summary>
+	public bool ShowFrame { get; set; }
 
 	/// <summary>Rahmenstaerke in Pixeln.</summary>
 	public int FrameWidthPx { get; set; } = DefaultWidthPx;
+
+	/// <summary>Die Anspiel-Markierung (Rahmen oder Zeichen) wechselt mit jeder Kehre die Seite (IER 422).
+	/// Standard ist aus: Sie bleibt bei der Mannschaft, die die Verwaltung markiert hat.</summary>
+	public bool WechselJeKehre { get; set; }
 
 	/// <summary>Die Rahmenstaerke, auf den erlaubten Bereich begrenzt - fuer eine von Hand
 	/// bearbeitete Datei mit 0 oder 50.</summary>

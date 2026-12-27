@@ -6,11 +6,11 @@ namespace StockTvBlazor.Tests.Settings;
 public class AnspielFrameSettingsTests
 {
 	[Fact]
-	public void Defaults_FrameOn_3px()
+	public void Defaults_FrameOff_3px()
 	{
 		var frame = new UiSettings().AnspielFrame;
 
-		Assert.True(frame.ShowFrame);
+		Assert.False(frame.ShowFrame);
 		Assert.Equal(3, frame.FrameWidthPx);
 	}
 
@@ -33,7 +33,7 @@ public class AnspielFrameSettingsTests
 		ui.CustomThemes.Add(new CustomTheme { Name = "Neu" });
 
 		Assert.False(ui.MigrateLegacyAnspielFrame());
-		Assert.True(ui.AnspielFrame.ShowFrame);
+		Assert.False(ui.AnspielFrame.ShowFrame);
 		Assert.Equal(3, ui.AnspielFrame.FrameWidthPx);
 	}
 
@@ -53,16 +53,16 @@ public class AnspielFrameSettingsTests
 	}
 
 	[Fact]
-	public void Migrate_ThemesWithoutFrame_KeepDefaultFrameOn()
+	public void Migrate_ThemesWithoutFrame_KeepDefaultFrameOff()
 	{
 		// Alte Dateien enthalten bei jedem eigenen Theme "ShowFrameOnAnspiel": false - das war die
-		// alte Vorgabe, keine bewusste Abwahl. Der Rahmen ist jetzt standardmaessig an.
+		// alte Vorgabe. Die Staerke eines solchen Themes wird nicht uebernommen.
 		var ui = new UiSettings();
 		ui.CustomThemes.Add(new CustomTheme { Name = "Alt", LegacyShowFrameOnAnspiel = false, LegacyFrameWidthPx = 8 });
 
 		Assert.True(ui.MigrateLegacyAnspielFrame());
 
-		Assert.True(ui.AnspielFrame.ShowFrame);
+		Assert.False(ui.AnspielFrame.ShowFrame);
 		Assert.Equal(3, ui.AnspielFrame.FrameWidthPx);
 	}
 
@@ -100,14 +100,15 @@ public class AnspielFrameSettingsTests
 		var ui = JsonSerializer.Deserialize<UiSettings>(oldJson)!;
 
 		// Fehlt "AnspielFrame" in der Datei, gilt die neue Vorgabe.
-		Assert.True(ui.AnspielFrame.ShowFrame);
+		Assert.False(ui.AnspielFrame.ShowFrame);
 
 		ui.MigrateLegacyAnspielFrame();
+		Assert.True(ui.AnspielFrame.ShowFrame);
 		Assert.Equal(6, ui.AnspielFrame.FrameWidthPx);
 
 		var newJson = JsonSerializer.Serialize(ui);
 		Assert.DoesNotContain("ShowFrameOnAnspiel", newJson);
-		Assert.Contains("\"AnspielFrame\":{\"ShowFrame\":true,\"FrameWidthPx\":6}", newJson);
+		Assert.Contains("\"AnspielFrame\":{\"ShowFrame\":true,\"FrameWidthPx\":6,\"WechselJeKehre\":false}", newJson);
 	}
 
 	[Fact]

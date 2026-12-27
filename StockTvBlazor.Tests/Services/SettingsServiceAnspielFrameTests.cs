@@ -53,6 +53,19 @@ public class SettingsServiceAnspielFrameTests
 		Assert.Equal(5, service.CurrentSettings.UI.AnspielFrame.FrameWidthPx);
 	}
 
+	[Fact]
+	public async Task SetAnspielFrame_OnlyWechselJeKehre_IsApplied()
+	{
+		var service = await CreateInitializedServiceAsync();
+		service.CurrentSettings.UI.AnspielFrame.FrameWidthPx = 5;
+
+		Assert.Null(service.SetAnspielFrame(null, null, true));
+
+		Assert.True(service.CurrentSettings.UI.AnspielFrame.WechselJeKehre);
+		Assert.False(service.CurrentSettings.UI.AnspielFrame.ShowFrame);
+		Assert.Equal(5, service.CurrentSettings.UI.AnspielFrame.FrameWidthPx);
+	}
+
 	[Theory]
 	[InlineData(null, null)]
 	[InlineData(true, 0)]
@@ -78,7 +91,7 @@ public class SettingsServiceAnspielFrameTests
 	public async Task ResetAnspielFrame_RestoresDefaults()
 	{
 		var service = await CreateInitializedServiceAsync();
-		service.CurrentSettings.UI.AnspielFrame.ShowFrame = false;
+		service.CurrentSettings.UI.AnspielFrame.ShowFrame = true;
 		service.CurrentSettings.UI.AnspielFrame.FrameWidthPx = 9;
 		var raised = 0;
 		service.OnSettingsChanged += () => raised++;
@@ -86,7 +99,7 @@ public class SettingsServiceAnspielFrameTests
 		service.ResetAnspielFrame();
 
 		Assert.Equal(1, raised);
-		Assert.True(service.CurrentSettings.UI.AnspielFrame.ShowFrame);
+		Assert.False(service.CurrentSettings.UI.AnspielFrame.ShowFrame);
 		Assert.Equal(3, service.CurrentSettings.UI.AnspielFrame.FrameWidthPx);
 	}
 }

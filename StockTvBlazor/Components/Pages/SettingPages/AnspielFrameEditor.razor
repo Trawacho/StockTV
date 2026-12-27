@@ -13,6 +13,11 @@
 
     <div class="anspiel-section">
         <label class="anspiel-check">
+            <input id="anspiel-wechsel" type="checkbox" @bind="Frame.WechselJeKehre" @bind:after="NotifyChanged" />
+            Anspiel wechselt mit jeder Kehre die Seite
+        </label>
+
+        <label class="anspiel-check">
             <input id="anspiel-show-frame" type="checkbox" @bind="Frame.ShowFrame" @bind:after="NotifyChanged" />
             Rahmen statt Sonderzeichen anzeigen
         </label>

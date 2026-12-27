@@ -16,7 +16,6 @@ public class SettingsService : BackgroundService
 	public enum SettingsOptions
 	{
 		Theme,
-		AnspielFrame,
 		Richtung,
 		Modus,
 		BahnNummer,
@@ -233,16 +232,6 @@ public class SettingsService : BackgroundService
 
 		s.UI.ActivateTheme(themes[nextIndex].Id);
 
-	}
-
-	/// <summary>
-	/// Tastaturmenue: Anspiel-Rahmen ein/aus. Beide Pfeilrichtungen schalten um; gespeichert wird
-	/// wie bei den anderen Zeilen beim Verlassen des Menues.
-	/// </summary>
-	public void ChangeAnspielFrame()
-	{
-		var frame = CurrentSettings.UI.AnspielFrame;
-		frame.ShowFrame = !frame.ShowFrame;
 	}
 
 	public void ChangeRichtung(bool forward)
@@ -716,10 +705,10 @@ public class SettingsService : BackgroundService
 	/// Setzt den Anspiel-Rahmen von aussen (REST). Ein nicht angegebener Wert bleibt unveraendert.
 	/// </summary>
 	/// <returns>Fehlermeldung, oder null wenn uebernommen.</returns>
-	public string? SetAnspielFrame(bool? showFrame, int? frameWidthPx)
+	public string? SetAnspielFrame(bool? showFrame, int? frameWidthPx, bool? wechselJeKehre = null)
 	{
-		if (showFrame is null && frameWidthPx is null)
-			return "Es wurde weder showFrame noch frameWidthPx uebergeben.";
+		if (showFrame is null && frameWidthPx is null && wechselJeKehre is null)
+			return "Es wurde weder showFrame noch frameWidthPx noch wechselJeKehre uebergeben.";
 
 		if (frameWidthPx is < AnspielFrameSettings.MinWidthPx or > AnspielFrameSettings.MaxWidthPx)
 			return $"frameWidthPx muss zwischen {AnspielFrameSettings.MinWidthPx} und {AnspielFrameSettings.MaxWidthPx} liegen.";
@@ -727,12 +716,13 @@ public class SettingsService : BackgroundService
 		var frame = CurrentSettings.UI.AnspielFrame;
 		if (showFrame is not null) frame.ShowFrame = showFrame.Value;
 		if (frameWidthPx is not null) frame.FrameWidthPx = frameWidthPx.Value;
+		if (wechselJeKehre is not null) frame.WechselJeKehre = wechselJeKehre.Value;
 
 		NotifyAnspielFrameChanged();
 		return null;
 	}
 
-	/// <summary>Setzt den Anspiel-Rahmen auf die Standardwerte (ein, 3px) zurueck.</summary>
+	/// <summary>Setzt den Anspiel-Rahmen auf die Standardwerte (aus, 3px) zurueck.</summary>
 	public void ResetAnspielFrame()
 	{
 		CurrentSettings.UI.AnspielFrame = new AnspielFrameSettings();
@@ -898,10 +888,6 @@ public class SettingsService : BackgroundService
 		{
 			case SettingsOptions.Theme:
 				ChangeTheme(forward);
-				break;
-
-			case SettingsOptions.AnspielFrame:
-				ChangeAnspielFrame();
 				break;
 
 			case SettingsOptions.Richtung:

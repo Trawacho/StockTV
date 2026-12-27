@@ -84,8 +84,8 @@ public class UiSettings
 	/// Uebernimmt die frueher pro Theme gespeicherte Rahmenstaerke in die zentrale Einstellung.
 	/// </summary>
 	/// <remarks>
-	/// Eingeschaltet ist der Rahmen jetzt standardmaessig fuer alle - uebernommen wird deshalb nur
-	/// die Staerke eines Themes, das ihn schon bisher zeigte (das aktive hat Vorrang). Die alten
+	/// Standardmaessig ist der Rahmen aus. Hatte ein Theme ihn eingeschaltet, bleibt er ein und
+	/// behaelt dessen Staerke (das aktive Theme hat Vorrang). Die alten
 	/// Werte werden danach entfernt; ein zweiter Aufruf aendert nichts mehr.
 	/// </remarks>
 	/// <returns>true, wenn alte Werte gefunden wurden.</returns>
@@ -101,7 +101,10 @@ public class UiSettings
 			.FirstOrDefault();
 
 		if (source is not null)
+		{
+			AnspielFrame.ShowFrame = true;
 			AnspielFrame.FrameWidthPx = source.LegacyFrameWidthPx!.Value;
+		}
 
 		foreach (var theme in legacy)
 		{
