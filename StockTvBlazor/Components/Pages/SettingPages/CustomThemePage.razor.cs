@@ -69,7 +69,8 @@ public partial class CustomThemePage : IDisposable
 		_isNew = true;
 		_previewColors = null;
 		var activeTheme = SettingsService.CurrentSettings.UI.ActiveTheme;
-		var templateColors = activeTheme.GetColors(SettingsService.CurrentSettings.UI.CurrentRichtung);
+		// Gespeichert wird richtungsunabhaengig: Bei Rechts tauscht erst die Anzeige A und B.
+		var templateColors = activeTheme.GetColors(UiSettings.Richtung.Links);
 		_editingTheme = new CustomTheme
 		{
 			Name = "Mein Theme",

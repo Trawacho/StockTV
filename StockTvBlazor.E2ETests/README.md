@@ -635,7 +635,8 @@ Modus-Schnellwechsel) kein Subscriber (StockApp) am NetMQ-PUB-Socket verbunden i
    `/input` navigieren
 3. Team-Button (Namensschild-Icon) ist sichtbar (BestOf + 0 Punkte + kein Subscriber)
 4. Klick öffnet `.team-name-editor` mit zwei leeren Feldern
-5. Rahmenfarben der Felder entsprechen den G/R-Tasten (Richtung=Rechts → links grün, rechts rot)
+5. Rahmenfarben der Felder entsprechen den G/R-Tasten (Richtung=Rechts → links grün, rechts rot).
+   Verglichen wird mit den Farben des aktiven Themes aus `stocktv.config.json`, nicht mit festen Werten
 6. Beide Felder befüllen, "✕" auf dem linken Feld testen (leert nur dieses Feld), erneut
    befüllen, "Speichern" klicken → Editor schließt, Button bleibt sichtbar (weiterhin 0 Punkte)
 7. `/bestof` zeigt die Namen korrekt links/rechts
