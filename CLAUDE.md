@@ -380,6 +380,12 @@ siehe `Services/PlatformInfoService.cs`). `PUBLIC_HOST` Env-Variable überschrei
   je Kennzeichen höchstens eines; die Zuweisung entzieht es dem bisherigen. `UiSettings.ThemeFor` liefert dieses,
   sonst das Built-in. Nur diese beiden sind über `/settings`, NetMQ und REST wählbar. Weitere eigene Themes lassen
   sich nur auf `/themes` ansehen und bearbeiten.
+- **Export/Import:** `Settings/ThemesExportFile` umfasst alle vier Reiter von `/themes`, ohne Bahnnummer, Modus und
+  Richtung. Export über `GET /themes/export` am Anzeige-Host, Import über `ThemesTransfer`: erst `Parse` (prüft,
+  ändert nichts), nach Bestätigung `SettingsService.ImportThemes`. Eigene Themes werden ergänzt bzw. bei gleicher ID
+  ersetzt, die übrigen Bereiche ersetzt. Farben müssen `#rrggbb` sein, sie landen in einem `<style>`-Block. Neue Felder
+  in `ColorSettings` (Text), `TableLayoutSettings` und `CellFontWeightSettings` (`double`) werden automatisch
+  mitgeprüft; für alles andere `Validate` ergänzen.
 
 ---
 

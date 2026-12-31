@@ -713,3 +713,12 @@ Ab der Version v1.7.0 können die Farben für die Darstellung selbst angepasst w
 
 Im Reiter „Schrift" stehen fünf mitgelieferte Schriften zur Wahl (Standard: Roboto). Sie werden von StockTV selbst ausgeliefert und sehen dadurch auf Anzeige, Tablet und PC gleich aus, auch ohne Internet.
 Nutzt dafür einen Rechner, der im selben Netzwerk wie die StockTV-PCs ist, und öffnet im Browser die Themes-Seite, z.B. `http://192.168.1.50:8080/themes`.
+
+**Auf andere Bahnen übertragen:** Oben rechts auf der Themes-Seite lädt „Exportieren" alle Einstellungen der vier Reiter als Datei herunter (`stocktv-themes-<Datum>.json`). Auf der anderen Bahn dieselbe Seite öffnen, „Importieren" wählen und die Datei angeben.
+
+- StockTV prüft die Datei zuerst. Passt etwas nicht, werden die Fehler angezeigt und es ändert sich nichts.
+- Ist die Datei in Ordnung, erscheint eine Zusammenfassung. Erst „Übernehmen" ändert die Einstellungen.
+- Eigene Themes der Bahn bleiben erhalten; dasselbe Theme wird aktualisiert. Welches Theme als Hell bzw. Dunkel gilt, richtet sich nach der Datei.
+- Tabellenstruktur, Schrift und Anspiel werden durch die Werte aus der Datei ersetzt.
+- Bahnnummer, Spielmodus und Spielrichtung sind nicht enthalten und bleiben unverändert.
+- Beide Geräte sollten dieselbe StockTV-Version haben.

@@ -1,0 +1,51 @@
+<div class="transfer">
+    <a class="transfer-btn btn-export" href="/themes/export" download>Exportieren</a>
+    <label class="transfer-btn btn-import">
+        Importieren
+        <InputFile OnChange="OnFileSelectedAsync" accept=".json" />
+    </label>
+
+    @if (_errors.Count > 0)
+    {
+        <div class="transfer-panel transfer-error" role="alert">
+            <strong>„@_fileName“ kann nicht importiert werden</strong>
+            <ul>
+                @foreach (var error in _errors.Take(MaxShownErrors))
+                {
+                    <li>@error</li>
+                }
+                @if (_errors.Count > MaxShownErrors)
+                {
+                    <li>… und @(_errors.Count - MaxShownErrors) weitere Fehler</li>
+                }
+            </ul>
+            <p>Es wurde nichts geändert.</p>
+            <div class="transfer-actions">
+                <button class="btn-close-panel" @onclick="Reset">Schließen</button>
+            </div>
+        </div>
+    }
+    else if (_pending is not null)
+    {
+        <div class="transfer-panel" role="dialog" aria-label="Import bestätigen">
+            <strong>„@_fileName“ ist gültig</strong>
+            <ul>
+                <li>Eigene Themes: @NewCount neu, @UpdatedCount aktualisiert. Andere eigene Themes bleiben erhalten.</li>
+                <li>Tabellenstruktur, Schrift und Anspiel werden ersetzt.</li>
+            </ul>
+            <div class="transfer-actions">
+                <button class="btn-close-panel" @onclick="Reset">Abbrechen</button>
+                <button class="btn-apply" @onclick="ApplyAsync">Übernehmen</button>
+            </div>
+        </div>
+    }
+    else if (_imported)
+    {
+        <div class="transfer-panel transfer-success" role="status">
+            <strong>„@_fileName“ wurde übernommen</strong>
+            <div class="transfer-actions">
+                <button class="btn-close-panel" @onclick="Reset">Schließen</button>
+            </div>
+        </div>
+    }
+</div>

@@ -207,6 +207,12 @@ app.MapGet("/marketing/image", (MarketingImageService images) =>
 		: Results.File(file, MarketingImageService.ContentTypeFor(file));
 });
 
+// Export der Seite /themes als Download (Import: ThemesTransfer). Enthaelt keine Geheimnisse.
+app.MapGet("/themes/export", (SettingsService settings) => Results.File(
+	ThemesExportFile.FromSettings(settings.CurrentSettings.UI).ToJson(),
+	"application/json",
+	$"stocktv-themes-{DateTime.Now:yyyy-MM-dd}.json"));
+
 app.MapRazorComponents<App>()
 	.AddInteractiveServerRenderMode();
 
