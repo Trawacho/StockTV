@@ -757,6 +757,33 @@ public class SettingsService : BackgroundService
 		NotifyChanged();
 	}
 
+	/// <summary>
+	/// Uebernimmt eine mit <see cref="ThemesExportFile.Parse"/> gepruefte Datei. Vorhandene eigene
+	/// Themes bleiben, gleiche ID wird ersetzt; die uebrigen Bereiche gelten danach wie in der Datei.
+	/// </summary>
+	public void ImportThemes(ThemesExportFile file)
+	{
+		var ui = CurrentSettings.UI;
+
+		foreach (var theme in file.CustomThemes)
+		{
+			// Alte Rahmen-Felder wuerden beim naechsten Start die zentrale Einstellung ueberschreiben.
+			theme.LegacyShowFrameOnAnspiel = null;
+			theme.LegacyFrameWidthPx = null;
+			ui.AddOrUpdateCustomTheme(theme);
+		}
+
+		ui.MidColumnWidth = file.MidColumnWidth;
+		ui.TableLayout = file.TableLayout;
+		ui.CellFontWeight = file.CellFontWeight;
+		ui.FontFamily = file.FontFamily;
+		ui.AnspielFrame = file.AnspielFrame;
+		ui.ActivateTheme(file.ActiveThemeId);
+
+		RequestSaveSettings();
+		NotifyChanged();
+	}
+
 	public void ActivateTheme(Guid id)
 	{
 		CurrentSettings.UI.ActivateTheme(id);

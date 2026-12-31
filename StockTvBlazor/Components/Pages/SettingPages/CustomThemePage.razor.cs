@@ -47,6 +47,10 @@ public partial class CustomThemePage : IDisposable
 		InvokeAsync(StateHasChanged);
 	}
 
+	/// <summary>Nach einem Import: Die Kopie im Editor ist veraltet und wuerde sonst beim naechsten
+	/// Aendern das importierte Theme ueberschreiben.</summary>
+	private void ReloadActiveTheme() => SelectTheme(SettingsService.CurrentSettings.UI.ActiveTheme);
+
 	private void SelectTheme(ITheme theme)
 	{
 		SettingsService.ActivateTheme(theme.Id);
