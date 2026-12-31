@@ -32,7 +32,8 @@ public class Phase01TrainingE2ETests : PhaseTestBase
 		await ConfigureAndValidateSettings(
 			modus: 0,
 			maxPunkteProKehre: maxPunkteProKehre,
-			maxKehrenProSpiel: maxKehrenProSpiel);
+			maxKehrenProSpiel: maxKehrenProSpiel,
+			richtung: 1); // Rechts: "*" (Grün) zählt links, wie EntryResult.IsLeftSide annimmt
 
 		await Fixture.Page.GotoAsync("http://localhost:5001/training");
 		await Fixture.Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
