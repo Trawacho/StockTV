@@ -1,6 +1,9 @@
 using Microsoft.Playwright;
 using StockTvBlazor.E2ETests.Fixtures;
 using StockTvBlazor.E2ETests.Helpers;
+using StockTvBlazor.Settings;
+using System.Drawing;
+using System.Text.Json;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -26,6 +29,18 @@ public class Phase14BestOfTeamNamesE2ETests : PhaseTestBase
 		: base(fixture, output)
 	{
 		CurrentPhase = "Phase 14";
+	}
+
+	private async Task<ColorSettings> ReadActiveColorsAsync()
+	{
+		using var config = JsonDocument.Parse(await Fixture.ReadLocalFileAsync("stocktv.config.json"));
+		return config.RootElement.GetProperty("UI").Deserialize<UiSettings>()!.Colors;
+	}
+
+	private static string ToCssRgb(string hex)
+	{
+		var color = ColorTranslator.FromHtml(hex);
+		return $"rgb({color.R}, {color.G}, {color.B})";
 	}
 
 	[Fact]
@@ -68,8 +83,11 @@ public class Phase14BestOfTeamNamesE2ETests : PhaseTestBase
 			// --- Teil C: Rahmenfarben entsprechen G/R (Richtung=Rechts -> links=Grün, rechts=Rot) ---
 			var leftBorder = await Fixture.Page.Locator(".team-name-input-left").EvaluateAsync<string>("el => getComputedStyle(el).borderColor");
 			var rightBorder = await Fixture.Page.Locator(".team-name-input-right").EvaluateAsync<string>("el => getComputedStyle(el).borderColor");
-			Assert.Equal("rgb(0, 128, 0)", leftBorder);
-			Assert.Equal("rgb(255, 0, 0)", rightBorder);
+			// Erwartet werden die Farben des aktiven Themes: In der lokalen Konfiguration kann ein
+			// eigenes Hell-Theme mit anderen Farben liegen.
+			var colors = await ReadActiveColorsAsync();
+			Assert.Equal(ToCssRgb(colors.ForegroundA), leftBorder);
+			Assert.Equal(ToCssRgb(colors.ForegroundB), rightBorder);
 			Log(CurrentPhase, "Rahmenfarben entsprechen G/R-Tasten (links=Grün, rechts=Rot)", LogSymbol.Check);
 
 			// --- Teil D: Namen eintippen, "✕" testen, erneut befüllen, speichern ---
