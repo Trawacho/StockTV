@@ -147,7 +147,7 @@ identisch zu Ziel — überall dort, wo `Modus.Ziel` geprüft wird, wird `Modus.
 | `/display2` | Zweite Anzeige (gegenüberliegende Bahnseite), zeigt aktiven Modus gespiegelt als iframe |
 | `/settings` | Einstellungsseite (nur über Geheimtaste erreichbar) |
 | `/themes`   | Theme-Verwaltung (Custom Themes erstellen/bearbeiten) |
-| `/marketing` | Werbebild der zentralen Verwaltung (via NetMQ `GoToImage`) |
+| `/marketing` | Werbebild der zentralen Verwaltung, ohne Bild das StockTV-Logo (via NetMQ `SetImage`/`GoToImage`) |
 
 **Home im Debug-Modus**: Öffnet automatisch mehrere Tabs (LayoutTest, training, turnier, bestof, input, settings, themes).
 
@@ -321,8 +321,12 @@ Dateiname), `GoToImage` und `ClearImage` — in StockAppV2 heißen die Aufrufe
 Bytes als Bild aus. Ablage in `_config/marketing/` (übersteht einen Neustart), Anzeige über die
 Seite `/marketing`, ausgeliefert vom **Anzeige-Host** unter `/marketing/image` (nicht von der
 REST-Schnittstelle: der Kiosk-Browser kennt den API-Schlüssel nicht). Antworten: `ACK`,
-`NACK:no-image`, `NACK:empty-image`, `NACK:image-too-large`, `NACK:unsupported-format`,
-`NACK:invalid-payload`.
+`NACK:empty-image`, `NACK:image-too-large`, `NACK:unsupported-format`, `NACK:invalid-payload`.
+Ablauf, gleich für REST (`Api/ImageController.cs`):
+- `SetImage` speichert das Bild und zeigt es sofort an.
+- `GoToImage` wechselt auf `/marketing`; ist die Seite schon offen, passiert nichts. Ohne
+  hochgeladenes Bild erscheint `images/StockTV_Logo1.png`.
+- `ClearImage` löscht das Bild und kehrt zum aktiven Spielmodus zurück.
 
 **NetMQ-Topics für Raspberry-Pi-Verwaltung (4747, siehe `Services/NetworkConfigService.cs`/`Services/GameStateGuard.cs`):**
 Nur auf echten Raspberry Pis nutzbar (`PlatformInfoService.IsRaspberryPi`) und nur solange keine

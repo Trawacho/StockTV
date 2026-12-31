@@ -92,7 +92,8 @@ public sealed class MarketingImageService(ILogger<MarketingImageService> logger)
 	/// <summary>
 	/// Schreibt ein zuvor mit <see cref="Validate"/> angenommenes Bild auf die Platte.
 	/// </summary>
-	public async Task SaveAsync(byte[] data, string fileName, string extension, CancellationToken ct = default)
+	/// <returns><c>false</c>, wenn das Bild nicht gespeichert werden konnte.</returns>
+	public async Task<bool> SaveAsync(byte[] data, string fileName, string extension, CancellationToken ct = default)
 	{
 		var invalid = Path.GetInvalidFileNameChars();
 		var safeName = new string([.. Path.GetFileNameWithoutExtension(fileName).Where(c => !invalid.Contains(c))]);
@@ -117,10 +118,11 @@ public sealed class MarketingImageService(ILogger<MarketingImageService> logger)
 		catch (Exception ex)
 		{
 			logger.LogError(ex, "Werbebild konnte nicht gespeichert werden.");
-			return;
+			return false;
 		}
 
 		OnChanged?.Invoke();
+		return true;
 	}
 
 	/// <summary>Entfernt das Bild.</summary>

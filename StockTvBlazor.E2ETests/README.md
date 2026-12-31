@@ -1,6 +1,6 @@
 # StockTV E2E Tests — Dokumentation
 
-**Status:** ✅ Phase 1–7, Phase 9–14 grün | 🚀 Phase 4–6, Phase 9, Phase 11–14 vollständig implementiert  
+**Status:** ✅ Phase 1–7, Phase 9–15 | 🚀 Phase 4–6, Phase 9, Phase 11–14 vollständig implementiert  
 **Datum:** 2026-09-15  
 **Framework:** xUnit + Playwright + NetMQ  
 **Execution:** Sequenziell, ein AppFixture für alle Tests ([Collection("E2E Sequential")])
@@ -12,7 +12,7 @@
 ```powershell
 cd C:\Users\daniel\source\repos\StockTV
 
-# Alle Tests (28 Tests: Phase 1–7, Phase 9 (5 Tests), Phase 10, Phase 11 (6 Tests), Phase 12 (4 Tests), Phase 13, Phase 14 grün)
+# Alle Tests (29 Tests: Phase 1–7, Phase 9 (5 Tests), Phase 10, Phase 11 (6 Tests), Phase 12 (4 Tests), Phase 13, Phase 14, Phase 15)
 dotnet test StockTvBlazor.E2ETests/
 
 # Einzelne Phase
@@ -24,6 +24,7 @@ dotnet test StockTvBlazor.E2ETests/ --filter "Phase11"
 dotnet test StockTvBlazor.E2ETests/ --filter "Phase12"
 dotnet test StockTvBlazor.E2ETests/ --filter "Phase13"
 dotnet test StockTvBlazor.E2ETests/ --filter "Phase14"
+dotnet test StockTvBlazor.E2ETests/ --filter "Phase15"
 
 # Mit Diagnostik
 dotnet test StockTvBlazor.E2ETests/ -v diagnostic
@@ -53,8 +54,9 @@ $env:PLAYWRIGHT_HEADLESS = "false"
 ✓ Phase 12: Themes-Seite Live-Edit (4 Tests)
 ✓ Phase 13: Modus-Schnellwechsel auf /input (Press-and-Hold)
 ✓ Phase 14: Teamnamen-Eingabe auf /input (BestOf)
+✓ Phase 15: Werbeseite mit Standardlogo
 
-Bestanden: 28, Übersprungen: 0, Dauer: ~9–11 Min
+Bestanden: 29, Übersprungen: 0, Dauer: ~9–11 Min
 ```
 
 ---
@@ -89,6 +91,7 @@ dotnet test StockTvBlazor.E2ETests/
 - Modus: 0 (Training)
 - MaxPunkteProKehre: 9
 - MaxKehrenProSpiel: 15
+- Richtung: 1 (Rechts), damit `*` links zählt
 
 **Ablauf:**
 1. Navigiert zu `/training`
@@ -654,6 +657,29 @@ erfasster Kehre bzw. bei Modus-Wechsel.
 
 ---
 
+### ✅ Phase 15: Werbeseite — Standardlogo und hochgeladenes Bild
+
+**Test:** 1 Test (`Phase15_Marketing_LogoAndUploadedImage`) für `GoToImage`, `SetImage` und `ClearImage`.
+
+**Konfiguration:** Modus Training (15 Punkte/Kehre, 30 Kehren), kein Werbebild hinterlegt.
+
+**Ablauf:**
+1. Training einstellen, `ClearImage` senden, `/training` öffnen
+2. `GoToImage` → Werbeseite mit StockTV-Logo
+3. `GoToImage` erneut → nichts ändert sich
+4. `ClearImage` → zurück auf `/training`
+5. `SetImage` → Werbeseite öffnet sich mit dem hochgeladenen Bild
+6. `ClearImage` → zurück auf `/training`
+7. `GoToImage` → wieder das Logo, das Bild ist gelöscht
+8. Cleanup (`finally`): `ClearImage`
+
+**Validierung:** Antwort `ACK` auf jedes Kommando, Adresse der Seite, sichtbares und geladenes
+`.marketing-logo` bzw. `.marketing-image` (`naturalWidth > 0`).
+
+**Dauer:** ~10s
+
+---
+
 ## 🏗️ Zentrale Logging & Infrastruktur
 
 ### TestLogWriter — Duale Protokollierung
@@ -846,7 +872,8 @@ StockTvBlazor.E2ETests/
 │       ├── Phase11FontWeightE2ETests.cs (6 Tests)
 │       ├── Phase12ThemesLiveEditE2ETests.cs (4 Tests)
 │       ├── Phase13ModusQuickSwitchE2ETests.cs (1 Test)
-│       └── Phase14BestOfTeamNamesE2ETests.cs (1 Test)
+│       ├── Phase14BestOfTeamNamesE2ETests.cs (1 Test)
+│       └── Phase15MarketingE2ETests.cs (1 Test)
 ├── TestResults/
 │   └── e2e-test-20260912-*.log (Auto-generiert nach Test-Run)
 └── StockTvBlazor.E2ETests.csproj
@@ -856,7 +883,7 @@ StockTvBlazor.E2ETests/
 
 ## 🎯 Status & Nächste Schritte
 
-**Aktuell Grün (28 Tests):**
+**Aktuell (29 Tests):**
 - ✅ Phase 1–7: Training, Turnier, BestOf, Ziel (6 & 12 Kehren), Ziel2 (2 Runden), Settings Navigation
 - ✅ Phase 9: Theme Layout Editor (5 Tests) — Default values, sum warnings, persistence, reset, group hints
 - ✅ Phase 10: Rapid Changes + Debounce Timeout (2 Tests)
@@ -864,6 +891,7 @@ StockTvBlazor.E2ETests/
 - ✅ Phase 12: Themes-Seite Live-Edit (4 Tests) — Live-Apply, Footer-Sichtbarkeit, Schriftart-Standort, Scroll-Fix
 - ✅ Phase 13: Modus-Schnellwechsel auf /input (1 Test) — Press-and-Hold-Aktivierung, Deaktivierung bei verbundenem Subscriber, Live-Vorschau, Bestätigung + Persistierung
 - ✅ Phase 14: Teamnamen-Eingabe auf /input (1 Test) — BestOf-Guard, Rahmenfarben, Richtungs-Umrechnung, Vorbefüllung, Sperrung nach Kehre/Modus-Wechsel
+- ✅ Phase 15: Werbeseite (1 Test) — Standardlogo, Upload, Löschen, Rückweg zum Spiel
 
 **Implementiert (2026-09-27):**
 - 🚀 Phase 11: Schriftstärke der Zellen — FontEditor E2E Tests (6 Szenarien)
@@ -897,4 +925,4 @@ StockTvBlazor.E2ETests/
 
 **Version:** 2.6  
 **Autor:** Comprehensive Phase-based E2E Suite  
-**Status:** 28/28 Tests grün, Zentralisierte Seed-Verwaltung, Sequenzielle Execution
+**Status:** 29 Tests, Zentralisierte Seed-Verwaltung, Sequenzielle Execution
