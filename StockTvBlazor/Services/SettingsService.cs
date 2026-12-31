@@ -71,11 +71,29 @@ public class SettingsService : BackgroundService
 	/// </summary>
 	public event Action? OnMainWindowUrlChanged;
 
+	/// <summary>Adresse der Werbeseite.</summary>
+	public const string MarketingUrl = "/marketing";
+
 	/// <summary>
-	/// Fordert die Anzeige auf, zu einer Adresse zu wechseln - z.B. auf das Werbebild und wieder
-	/// zurueck (NetMQ <c>GoToImage</c>/<c>ClearImage</c>).
+	/// Wechselt auf die Werbeseite (<c>SetImage</c>, <c>GoToImage</c>). Ist sie schon offen, passiert nichts.
 	/// </summary>
-	public void RequestNavigation(string url) => OnNavigationRequested?.Invoke(url);
+	public void ShowMarketingPage() => NavigateFromOutside(MarketingUrl);
+
+	/// <summary>Kehrt zum aktiven Spielmodus zurueck (<c>ClearImage</c>).</summary>
+	public void ShowGamePage() => NavigateFromOutside(GetModusUrl(CurrentSettings.Game.CurrentModus));
+
+	private void NavigateFromOutside(string url)
+	{
+		// Die Einstellungsseite wird hier von aussen verlassen. Ohne das Zuruecksetzen hielten
+		// /input und /display2 sie weiterhin fuer offen.
+		if (SettingsPageActive)
+		{
+			SettingsPageActive = false;
+			RequestSaveSettings();
+		}
+
+		OnNavigationRequested?.Invoke(url);
+	}
 
 	/// <summary>Meldet die im Bedienfenster offene Seite. Mehrfachmeldungen sind unschaedlich.</summary>
 	public void ReportMainWindowUrl(string relativeUrl)

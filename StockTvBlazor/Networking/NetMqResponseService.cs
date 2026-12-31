@@ -325,8 +325,11 @@ public class NetMqResponseService : BackgroundService, IDisposable
 				var error = _marketingImageService.Validate(imageData, out var extension);
 				if (error is not null) { response.Append($"NACK:{error}"); break; }
 
-				_commands.Enqueue(
-					() => _marketingImageService.SaveAsync(imageData, fileName, extension!));
+				_commands.Enqueue(async () =>
+				{
+					if (await _marketingImageService.SaveAsync(imageData, fileName, extension!))
+						_settingsService.ShowMarketingPage();
+				});
 
 				response.Append("ACK");
 				break;
@@ -336,13 +339,8 @@ public class NetMqResponseService : BackgroundService, IDisposable
 			{
 				_logger.LogInformation("GoToImage requested");
 
-				if (!_marketingImageService.HasImage) { response.Append("NACK:no-image"); break; }
-
-				_commands.Enqueue(() =>
-				{
-					_settingsService.RequestNavigation("/marketing");
-					return Task.CompletedTask;
-				});
+				// Ohne hochgeladenes Bild zeigt die Seite das StockTV-Logo.
+				_commands.Enqueue(_settingsService.ShowMarketingPage);
 
 				response.Append("ACK");
 				break;
@@ -355,12 +353,7 @@ public class NetMqResponseService : BackgroundService, IDisposable
 				_commands.Enqueue(() =>
 				{
 					_marketingImageService.Clear();
-
-					// Zurueck auf den aktiven Spielmodus - sonst bliebe die Anzeige auf einer
-					// Seite stehen, deren Bild es nicht mehr gibt.
-					_settingsService.RequestNavigation(
-						SettingsService.GetModusUrl(_settingsService.CurrentSettings.Game.CurrentModus));
-					return Task.CompletedTask;
+					_settingsService.ShowGamePage();
 				});
 
 				response.Append("ACK");

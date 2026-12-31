@@ -4,11 +4,12 @@ using StockTvBlazor.Services;
 namespace StockTvBlazor.Components.Pages;
 
 /// <summary>
-/// Zeigt das von der zentralen Verwaltung gesetzte Werbebild formatfuellend an.
+/// Zeigt das von der zentralen Verwaltung gesetzte Werbebild formatfuellend an, ohne
+/// hochgeladenes Bild das StockTV-Logo.
 /// </summary>
 /// <remarks>
-/// Betreten wird die Seite ueber NetMQ <c>GoToImage</c>, verlassen ueber <c>ClearImage</c> -
-/// beides laeuft ueber <see cref="SettingsService.RequestNavigation"/>. Eine Eigennavigation
+/// Betreten wird die Seite ueber NetMQ <c>SetImage</c> oder <c>GoToImage</c>, verlassen ueber
+/// <c>ClearImage</c> oder einen Moduswechsel. Eine Eigennavigation
 /// gibt es nicht; im gespiegelten Fenster (<c>?mirror=true</c>) ist sie ohnehin unerwuenscht,
 /// dort tauscht Display2 selbst die iframe-Adresse aus.
 /// </remarks>
@@ -61,6 +62,9 @@ public partial class Marketing : IDisposable
 		// Im Spiegelfenster nie selbst navigieren: Display2 tauscht die iframe-Adresse aus, zwei
 		// gleichzeitige Navigationen im selben Dokument enden als JS-Ausnahme (siehe CLAUDE.md).
 		if (_disposed || IsMirrored) return;
+
+		// Schon hier: ein neues Bild kommt ueber OnChanged, die Seite muss nicht neu laden.
+		if (url == SettingsService.MarketingUrl) return;
 
 		InvokeAsync(() => _navigation.NavigateTo(url));
 	}

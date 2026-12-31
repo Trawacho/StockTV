@@ -24,7 +24,7 @@ public sealed class ImageController(
 		=> new ImageStatusResponse(images.HasImage, images.FileName);
 
 	/// <summary>
-	/// Laedt ein Werbebild hoch - Gegenstueck zu <c>SetImage</c>. Das Format wird an der Signatur
+	/// Laedt ein Werbebild hoch und zeigt es an - Gegenstueck zu <c>SetImage</c>. Das Format wird an der Signatur
 	/// geprueft (PNG, JPEG, GIF, BMP, WebP), nicht an der Dateiendung.
 	/// </summary>
 	/// <param name="file">Die Bilddatei.</param>
@@ -55,25 +55,26 @@ public sealed class ImageController(
 
 		logger.LogInformation("Werbebild ueber REST empfangen: {File} ({Bytes} Byte)", file.FileName, data.Length);
 
-		commands.Enqueue(() => images.SaveAsync(data, file.FileName, extension!));
+		var fileName = file.FileName;
+		commands.Enqueue(async () =>
+		{
+			if (await images.SaveAsync(data, fileName, extension!))
+				settingsService.ShowMarketingPage();
+		});
 
-		return Accepted(new ActionResponse("Ok", "Bild wurde angenommen.", null));
+		return Accepted(new ActionResponse("Ok", "Bild wurde angenommen und wird angezeigt.", null));
 	}
 
-	/// <summary>Zeigt das hinterlegte Bild auf der Anzeige - Gegenstueck zu <c>GoToImage</c>.</summary>
+	/// <summary>
+	/// Wechselt auf das Werbebild, ohne hochgeladenes Bild auf das StockTV-Logo - Gegenstueck zu
+	/// <c>GoToImage</c>. Ist die Werbeseite schon offen, passiert nichts.
+	/// </summary>
 	[HttpPost("show")]
 	[ProducesResponseType<ActionResponse>(StatusCodes.Status202Accepted)]
-	[ProducesResponseType<ActionResponse>(StatusCodes.Status409Conflict)]
 	public ActionResult<ActionResponse> Show()
 	{
-		if (!images.HasImage)
-		{
-			return Conflict(new ActionResponse("NoImage",
-				"Es ist kein Bild hinterlegt - erst hochladen (PUT /api/v1/image).", null));
-		}
-
 		logger.LogInformation("GoToImage ueber REST angefordert");
-		commands.Enqueue(() => settingsService.RequestNavigation("/marketing"));
+		commands.Enqueue(() => settingsService.ShowMarketingPage());
 
 		return Accepted(new ActionResponse("Ok", "Anzeige wechselt auf das Werbebild.", null));
 	}
@@ -91,8 +92,7 @@ public sealed class ImageController(
 		commands.Enqueue(() =>
 		{
 			images.Clear();
-			settingsService.RequestNavigation(
-				SettingsService.GetModusUrl(settingsService.CurrentSettings.Game.CurrentModus));
+			settingsService.ShowGamePage();
 		});
 
 		return Accepted(new ActionResponse("Ok", "Bild wird entfernt, Anzeige kehrt zum Spiel zurueck.", null));
