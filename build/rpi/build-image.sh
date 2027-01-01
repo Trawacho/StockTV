@@ -96,7 +96,7 @@ done
 
 # ---- 1. Raspberry Pi OS Lite 64-bit herunterladen ---------
 PIIMG_XZ="$WORK_DIR/raspios.img.xz"
-echo "Lade Raspberry Pi OS Lite 64-bit (Bookworm) herunter..."
+echo "Lade Raspberry Pi OS Lite 64-bit (aktuelle Version) herunter..."
 curl -L --progress-bar \
     -o "$PIIMG_XZ" \
     "https://downloads.raspberrypi.org/raspios_lite_arm64_latest"
@@ -128,7 +128,7 @@ MNT="$WORK_DIR/mnt"
 mkdir -p "$MNT"
 mount "${LOOP_DEV}p2" "$MNT"
 
-# Bookworm: Boot-Partition liegt unter /boot/firmware
+# Ab Bookworm: Boot-Partition liegt unter /boot/firmware
 mkdir -p "$MNT/boot/firmware"
 mount "${LOOP_DEV}p1" "$MNT/boot/firmware"
 
@@ -270,7 +270,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 # pi-User anlegen oder korrigieren
-# In Pi OS Bookworm existiert 'pi' bereits als System-Account mit nologin-Shell
+# Ab Pi OS Bookworm existiert 'pi' bereits als System-Account mit nologin-Shell
 if ! id -u $PI_USER &>/dev/null; then
     useradd -m -s /bin/bash \
         -G sudo,video,audio,input,dialout,plugdev,netdev \
