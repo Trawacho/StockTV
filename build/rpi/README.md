@@ -66,7 +66,7 @@ sudo STOCKTV_VERSION=v0.1 bash build-image.sh
 ```
 
 **Ablauf:**
-1. Lädt Raspberry Pi OS Lite 64-bit (Bookworm) herunter
+1. Lädt Raspberry Pi OS Lite 64-bit (aktuelle Version) herunter
 2. Erweitert das Image auf 4 GB
 3. Kopiert die StockTV-App nach `/opt/stocktv/`
 4. Konfiguriert im chroot (QEMU ARM64-Emulation):
